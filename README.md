@@ -1,134 +1,175 @@
-# Full-Stack Interview — Product Catalog
+# The Tech Library — Product Catalog & Wishlist
 
-A monorepo containing a **React + MUI** frontend and a **NestJS** backend, scaffolded with pnpm workspaces.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** >= 18
-- **pnpm** >= 9 (`corepack enable` to activate)
-
-### Install & Run
-
-```bash
-# Install all dependencies
-pnpm install
-
-# Start both frontend and backend in dev mode
-pnpm dev
-
-# Run all tests
-pnpm test
-```
-
-| App      | URL                       |
-| -------- | ------------------------- |
-| Frontend | http://localhost:5173     |
-| Backend  | http://localhost:3000/api |
-| API docs | http://localhost:3000/docs |
-
----
-
-## The Challenge
-
-You have **1 hour** to build a product catalog with wishlist functionality. We are not expecting a complete product, so you do not need to complete everything. We are however looking for **production-ready code**
-
-The backend serves product data from a JSON file, and the frontend displays it. Your job is to build out both sides.
-
-### What's Already Built
-
-- **Backend**: A single `GET /api/store-name` route that returns `{ "name": "The Tech Library" }`. CORS is configured for the frontend origin.
-- **Frontend**: Fetches the store name on mount and displays it in a Material-UI `AppBar`. A placeholder area below reads _"Product Library will go here"_.
-- **Data**: `apps/backend/src/data/products.json` contains 10 mock products with `id`, `name`, `type`, and `price` fields.
-- **Tests**: Passing unit tests for the existing store-name endpoint and App component.
-
----
-
-### What Are We Expecting?
-
-We're looking for **production-ready code**, not a finished product. If time runs out before you complete every feature, that's perfectly fine — we'd much rather see well-structured, thoughtful code for fewer features than rushed code that ticks every box. Your solution must be something you would feel comfortable opening as a real pull request within an engineering team.
-
-In practice, that means:
-
-- **Clean, readable code** — clear naming, small focused functions/components, and consistent style.
-- **Proper error handling** — don't let things fail silently; surface meaningful feedback.
-- **Sensible project structure** — organise files and modules in a way that scales.
-- **Type safety** — leverage TypeScript the way it's intended.
-- **Testing** — write tests that give you confidence the code works, not just coverage for the sake of it.
-- **Good API design** — appropriate status codes, validation, and predictable behaviour.
-- **Passes technical validation** - your solution should successfully build/run and pass all basic technical validation checks (e.g. linting, formatting, tests)
-
-Think of it as: _"If this were going into a real codebase, would I be happy to open a PR with this?"_
-
----
-
-### Core Requirements
-
-Build a UI that displays the product catalog and allows users to add items to a wishlist. The wishlist can be managed in-memory on the backend. You will need to add appropriate API endpoints to support this functionality. The product list can be filtered by type, and each product should have an "Add to Wishlist" button. You are able to design the UI as you see fit, but it should be clear and user-friendly.
-
-You can add any additional packages or tools you think are necessary to complete the task. Focus on writing clean, maintainable code and demonstrating your understanding of full-stack development principles.
-
----
-
-### Extension Tasks
-
-_If you finish the core requirements early, pick from these:_
-
-1. **Wishlist page** — Add endpoints and a separate view that displays all wishlisted items.
-2. **Remove from wishlist** — Allow items to be removed from the wishlist.
-3. **Search** — Allow the product list to be filtered by a search term.
-4. **Duplicate prevention** — Return an appropriate error if a product is already in the wishlist.
-
----
-
-## Can I Use AI?
-
-Yes, you can use AI tools to assist you! However, we want to see your understanding and problem-solving skills. If you use AI-generated code, please make sure to:
-
-- Understand the code you're using and be able to explain it.
-- Modify and adapt it to fit the requirements of the challenge.
-- Document any AI assistance in your README, including **ALL** prompts you used.
-
----
-
-## Submission
-
-Please submit your completed code as a GitHub repository link. Include a README with:
-
-- Instructions to run the project.
-- Any assumptions or decisions you made.
-- If you used AI, a brief note on how you used it.
-- Any additional features you implemented beyond the core requirements.
-
----
-
-## Project Structure
+A Bun monorepo with a **React + Vite + MUI** frontend, a **NestJS** backend and a small
+shared contracts package. Users browse a product catalog, filter it by type, search it,
+and keep a wishlist stored in memory on the backend.
 
 ```
 ├── apps/
-│   ├── backend/          # NestJS API
-│   │   └── src/
-│   │       ├── data/products.json   # Product data (10 items)
-│   │       ├── app.controller.ts    # Existing: GET /api/store-name
-│   │       ├── app.service.ts
-│   │       └── *.spec.ts            # Vitest unit tests
-│   └── frontend/         # React + Vite + MUI
-│       └── src/
-│           ├── App.tsx              # Main component with AppBar
-│           └── App.test.tsx         # Vitest + Testing Library tests
-├── tsconfig.base.json    # Shared strict TypeScript config
-└── pnpm-workspace.yaml
+│   ├── backend/            # NestJS API (products, wishlist, store name)
+│   └── frontend/           # React 19 + Vite + MUI + TanStack Query + nuqs
+├── packages/
+│   └── shared/             # @bell/shared: types and API contracts used by both apps
+├── package.json            # Bun workspaces: apps/*, packages/*
+└── tsconfig.base.json
 ```
 
-## Scripts
+---
 
-| Script        | Description                           |
-| ------------- | ------------------------------------- |
-| `pnpm dev`    | Start frontend & backend concurrently |
-| `pnpm test`   | Run all workspace tests               |
-| `pnpm build`  | Build all workspaces                  |
-| `pnpm lint`   | Lint all workspaces                   |
-| `pnpm format` | Format code with Prettier             |
+## Getting started
+
+### Prerequisites
+
+- **Bun** 1.4.x (`packageManager` is `bun@1.4.4`)
+- **Node.js** >= 18 (the backend runs on Node)
+
+### Install and run
+
+```bash
+bun install          # install all workspaces
+bun run dev          # backend (builds @bell/shared first) + frontend in watch mode
+```
+
+| App      | URL                        |
+| -------- | -------------------------- |
+| Frontend | http://localhost:5173      |
+| Backend  | http://localhost:3000/api  |
+| API docs | http://localhost:3000/docs |
+
+The API reference is rendered with **Scalar** from the generated OpenAPI document. It lives
+at `/docs`, outside the `api` prefix.
+
+### Scripts (run from the repo root)
+
+| Script                 | What it does                                                      |
+| ---------------------- | ----------------------------------------------------------------- |
+| `bun run dev`          | Start backend and frontend in watch mode                          |
+| `bun run test`         | Run every workspace's Vitest suite                                |
+| `bun run lint`         | ESLint in every workspace                                         |
+| `bun run build`        | Build `@bell/shared`, the backend (`nest build`) and the frontend |
+| `bun run format`       | Format with Prettier (`.prettierrc.json`: single quotes)          |
+| `bun run format:check` | Check formatting without writing                                  |
+
+Production backend: `bun run build`, then `bun run --filter backend start:prod`
+(`node dist/main`, port 3000).
+
+> **Use `bun run test`, not `bun test`.** Bare `bun test` starts Bun's own test runner,
+> which does not understand the Vitest/Testing Library and Nest decorator setup used here
+> and fails. `bun run test` runs the `test` scripts, which call Vitest.
+
+---
+
+## API
+
+All routes are under `/api`. Errors use Nest's standard body
+`{ statusCode, message, error }`.
+
+| Method   | Path                            | Success                                             | Errors                                                                                              |
+| -------- | ------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/store-name`               | `200 { name }`                                      | —                                                                                                   |
+| `GET`    | `/api/products?type=&search=`   | `200 { products: ProductItem[] }`                   | `400` unknown `type` (message lists allowed values) or a repeated param                             |
+| `GET`    | `/api/product-types`            | `200 ProductType[]` (types present in the data)     | —                                                                                                   |
+| `GET`    | `/api/wishlist`                 | `200 { products: ProductItem[] }` (insertion order) | —                                                                                                   |
+| `POST`   | `/api/wishlist` `{ productId }` | `201 ProductItem`                                   | `400` invalid/missing `productId` or extra fields, `404` unknown product, `409` already in wishlist |
+| `DELETE` | `/api/wishlist/:productId`      | `204`                                               | `400` non-numeric id, `404` not in wishlist                                                         |
+
+`ProductItem` is `{ id, name, type, price, image }`, with `type` one of
+`Electronics | Books | Clothing`.
+
+---
+
+## Assumptions and decisions
+
+- **Cart is client-side only.** The brief does not ask for a cart. The frontend keeps a cart in
+  React context (add, change quantity, subtotal, clear) and there is no cart API, checkout
+  or payment.
+- **Response envelopes.** Catalog and wishlist both return `{ products: ProductItem[] }`, to
+  match the frontend that was already built against `GET /api/products`.
+- **Wishlist status codes.** `POST /api/wishlist` returns the added `ProductItem` with `201`;
+  `DELETE /api/wishlist/:productId` returns `204` with no body. A duplicate add is `409`.
+- **In-memory wishlist, per process.** The wishlist is a `Set` of product ids in a Nest
+  singleton service. It is global (no users or auth) and is lost when the backend restarts.
+  Only ids are stored; products are resolved through `ProductsService`, the single source of
+  truth for product data.
+- **Filtering happens on the server.** An unknown `type` is a `400` whose message lists the
+  allowed values. `search` is trimmed and matched case-insensitively against the product
+  name; empty or whitespace-only search is ignored. `type` and `search` combine with AND.
+- **Product types.** `@bell/shared` defines `PRODUCT_TYPES`; the backend checks
+  `products.json` against it at startup, and `GET /api/product-types` returns the types
+  actually present in the data so the frontend does not hard-code them.
+- **Shared package.** `@bell/shared` was added so both apps use the same `ProductItem`,
+  response types and API paths. The original plan was to skip a workspace package; it was
+  added so the contract is defined once instead of
+  duplicating `ProductItem` and the response shapes in each app. Vite and Vitest read its
+  TypeScript source; Nest reads its compiled CommonJS `dist` (built automatically by the
+  backend `dev`/`start`/`build` scripts).
+- **Bun instead of pnpm.** The starter used pnpm; this repo uses Bun workspaces for faster
+  installs. `pnpm-workspace.yaml` / `pnpm-lock.yaml` are leftovers from the starter and are
+  not used. Bun's blocked lifecycle scripts (Scarf telemetry, `@nestjs/core` opencollective)
+  are intentionally left untrusted; only `@swc/core` is trusted.
+- **Data fetching.** The frontend uses **TanStack Query** with a small typed fetch client
+  (`apps/frontend/src/api/client.ts`) that turns non-2xx responses into an `ApiError` carrying
+  the server message.
+- **URL state.** Catalog filters live in the URL with **nuqs** (React SPA adapter), so a
+  refresh or a shared link keeps `?type=&search=&sort=`. Default values are omitted from the
+  URL and unknown values fall back to the defaults.
+- **Validation.** A global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`) validates
+  the wishlist body with `class-validator`; query params use small dedicated pipes.
+
+---
+
+## Features beyond the core brief
+
+- **Search** by product name, debounced (300 ms), combined with the type filter.
+- **Wishlist drawer** listing saved products, with remove and add-to-cart.
+- **Remove from wishlist** (`DELETE`) and **duplicate prevention** (`409`).
+- **Sort** (featured, price ascending/descending, name) on the client.
+- **URL state** for type, search and sort via nuqs.
+- **Client-side cart** drawer with quantities, subtotal and clear cart.
+- **Scalar API docs** at `/docs`, generated from OpenAPI decorators.
+- **`@bell/shared`** workspace package for types and API contracts.
+- **`GET /api/product-types`** endpoint feeding the filter chips.
+- **Empty and error states**: "No products match" with clear search / show all types,
+  reset filters on errors, loading skeletons.
+- **Toasts** for failed wishlist actions (and info toasts for `409`/`404` races).
+
+---
+
+## Testing
+
+- **Backend** (`apps/backend`, Vitest + `@nestjs/testing`): service unit tests and HTTP-level
+  tests that boot the real modules with the same global setup as `main.ts` and call them with
+  `fetch` (status codes, validation, filtering, wishlist lifecycle).
+- **Frontend** (`apps/frontend`, Vitest + Testing Library + happy-dom): the whole app rendered
+  against an in-memory fake of the API contract — store name, catalog, type filter, search,
+  empty state, URL state, sort, cart, and wishlist add/remove/error handling.
+
+---
+
+## AI usage
+
+I built the frontend myself first, then worked with an AI coding assistant on the repo setup,
+the backend, the shared package and the later frontend features. I reviewed and adjusted the
+generated code and can explain all of it. These are **all** the prompts I used, verbatim (in
+Russian, as written), with an English gloss:
+
+1. «проверь монорепо на наличие скриптов которые могут что-то украсть»
+   — _check the monorepo for scripts that could steal anything_
+2. «после если ничего не найдешь - поставь мне этот проект на мак (в папку с проектами) + давай использовать бан так как он значительно быстрее pnpm»
+   — _if you find nothing, set this project up on my Mac (in the projects folder) and let's use Bun, it is much faster than pnpm_
+3. «для бекенда давай сразу поставим scalar чтобы апи можно было легко и понятно смотртеть»
+   — _for the backend let's add Scalar right away so the API is easy to browse_
+4. «работаю над приложением белл - сделал фронтенд часть, как лучше всего реализовать бекенд часть»
+   — _I'm working on the Bell app, I've done the frontend; what's the best way to implement the backend?_
+5. «хорошо, выполни это»
+   — _OK, do it_
+6. «да, делаем + давай сделаем шеред для того чтобы можно было использовать одни и те же типы и прочее что на фронте что на бекенде»
+   — _yes, let's do it, and let's add a shared package so the frontend and backend use the same types and so on_
+7. «давай так же сделаем поиск и прочее, сделаем как полноценный магазин»
+   — _let's also add search and the rest, make it a proper shop_
+8. «вот тут выглядит плохо» (with a screenshot of the type filter `ToggleButtonGroup` whose shared outline was broken)
+   — _this looks bad here_
+9. «посмотри ноушин - проверь выполнен ли план полностью»
+   — _look at Notion and check whether the plan is fully done_
+10. «давай доделаем по плану, так же давай добавим nuqs для поиска и searchParams»
+    — _let's finish according to the plan, and also add nuqs for search and searchParams_
