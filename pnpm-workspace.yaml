@@ -1,2 +1,6 @@
+# Leftover from the pnpm starter. This repo uses Bun workspaces (see the root
+# package.json "workspaces"); this file is kept only so pnpm would still see the
+# same packages.
 packages:
   - 'apps/*'
+  - 'packages/*'
