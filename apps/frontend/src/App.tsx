@@ -1,28 +1,28 @@
-import { useEffect, useState } from 'react';
 import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-import Container from '@mui/material/Container';
-import Box from '@mui/material/Box';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 const API_BASE_URL = 'http://localhost:3000/api';
 
 function App() {
-  const [storeName, setStoreName] = useState<string>('');
+  const { data: storeName, status, error} = useQuery({ queryKey: ['get-store-name'], queryFn: () => fetch(`${API_BASE_URL}/store-name`).then((res) => res.json()) })
 
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/store-name`)
-      .then((res) => res.json())
-      .then((data: { name: string }) => setStoreName(data.name))
-      .catch((err) => console.error('Failed to fetch store name:', err));
-  }, []);
+  const getStoreName = useMemo(() => {
+    if (status === 'pending') return 'Loading...';
+    if (status === 'error') return `Error: ${error.message}`;
+    return storeName.name; 
+  }, [status])
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <AppBar position="static">
         <Toolbar>
           <Typography variant="h6" component="h1">
-            {storeName}
+            {getStoreName}
           </Typography>
         </Toolbar>
       </AppBar>
